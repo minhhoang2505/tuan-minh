@@ -1,4 +1,4 @@
-<?php
+g<?php
 /**
  * Plugin Name: Custom LearnPress
  * Description: Plugin tùy chỉnh với LearnPress.
