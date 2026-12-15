@@ -124,6 +124,20 @@ class Custom_LP_Phone {
 				>
 			</div>
 		</li>
+		<script>
+		(function () {
+			var emailInput = document.getElementById('account_email');
+			var phoneInput = document.getElementById('billing_phone');
+			if (!emailInput || !phoneInput) {
+				return;
+			}
+			var emailField = emailInput.closest('li.form-field');
+			var phoneField = phoneInput.closest('li.form-field');
+			if (emailField && phoneField && emailField.parentNode) {
+				emailField.parentNode.insertBefore(phoneField, emailField.nextSibling);
+			}
+		})();
+		</script>
 		<?php
 	}
 

@@ -17,11 +17,9 @@ class Custom_LP_Certificate_Phone {
 	}
 
 	private function __construct() {
-		// Old Builder
 		add_filter( 'certificates/fields', array( $this, 'register_field' ) );
 		add_action( 'init', array( $this, 'declare_layer_class' ), 20 );
 
-		// New Builder
 		add_filter( 'learn-press/certificate/builder/inserter-elements/user', array( $this, 'register_builder_element' ) );
 		add_filter( 'learn-press/certificate/available-placeholders', array( $this, 'register_placeholder' ) );
 		add_filter( 'learn-press/certificate/builder/preview-fields', array( $this, 'register_preview_field' ) );
@@ -33,7 +31,7 @@ class Custom_LP_Certificate_Phone {
 		$fields[] = array(
 			'name'  => self::FIELD_NAME,
 			'icon'  => 'dashicons-phone',
-			'title' => __( 'Số điện thoại', 'custom' ),
+			'title' => __( 'Phone Number', 'custom' ),
 		);
 
 		return $fields;
@@ -75,7 +73,7 @@ class Custom_LP_Certificate_Phone {
 
 		$items['student_phone'] = array(
 			'class'      => 'lp-cert-insert-student-phone',
-			'label'      => __( 'Số điện thoại', 'custom' ),
+			'label'      => __( 'Phone Number', 'custom' ),
 			'icon'       => 'dashicons dashicons-phone',
 			'type_layer' => 'text-static',
 		);
@@ -96,7 +94,7 @@ class Custom_LP_Certificate_Phone {
 
 		$placeholders[] = array(
 			'key'   => self::PLACEHOLDER_KEY,
-			'label' => __( 'Số điện thoại', 'custom' ),
+			'label' => __( 'Phone Number', 'custom' ),
 		);
 
 		return $placeholders;
@@ -109,7 +107,7 @@ class Custom_LP_Certificate_Phone {
 		}
 
 		$fields['student_phone'] = array(
-			'label'       => __( 'Số điện thoại', 'custom' ),
+			'label'       => __( 'Phone Number', 'custom' ),
 			'placeholder' => self::PLACEHOLDER_KEY,
 			'value'       => '0901234567',
 		);
