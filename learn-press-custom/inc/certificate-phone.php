@@ -72,7 +72,7 @@ class Custom_LP_Certificate_Phone {
 		}
 
 		$items['student_phone'] = array(
-			'class'      => 'lp-cert-insert-student-phone',
+			'class'      => 'lp-cert-insert-student-phone',c:\Users\Dell\Local Sites\demo\app\public\wp-content\plugins\learn-press-custom\inc\certificate-linkedin.php
 			'label'      => __( 'Phone Number', 'custom' ),
 			'icon'       => 'dashicons dashicons-phone',
 			'type_layer' => 'text-static',
