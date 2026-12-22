@@ -20,15 +20,15 @@ class Custom_LP_Change_Icon {
 		return array(
 			'locked'      => array(
 				'icon'  => '🔒',
-				'label' => __( 'Bài học bị khóa', 'custom' ),
+				'label' => __( 'Bài học bị khóa', 'learn-press-custom' ),
 			),
 			'in-progress' => array(
 				'icon'  => '❌',
-				'label' => __( 'Đã xem, chưa hoàn thành', 'custom' ),
+				'label' => __( 'Đã xem, chưa hoàn thành', 'learn-press-custom' ),
 			),
 			'completed'   => array(
 				'icon'  => '✅',
-				'label' => __( 'Đã hoàn thành', 'custom' ),
+				'label' => __( 'Đã hoàn thành', 'learn-press-custom' ),
 			),
 		);
 	}

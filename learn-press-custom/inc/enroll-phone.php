@@ -76,7 +76,7 @@ class Custom_LP_Phone {
 				type="tel"
 				name="billing_phone"
 				id="billing_phone"
-				placeholder="<?php esc_attr_e( 'Số điện thoại', 'custom' ); ?>"
+				placeholder="<?php esc_attr_e( 'Số điện thoại', 'learn-press-custom' ); ?>"
 				value="<?php echo esc_attr( $this->get_posted_phone() ); ?>"
 				required
 			/>
@@ -92,9 +92,9 @@ class Custom_LP_Phone {
 		$phone = $this->get_posted_phone();
 
 		if ( '' === $phone ) {
-			$errors->add( 'billing_phone_error', __( 'Vui lòng nhập số điện thoại.', 'custom' ) );
+			$errors->add( 'billing_phone_error', __( 'Vui lòng nhập số điện thoại.', 'learn-press-custom' ) );
 		} elseif ( ! $this->is_valid_format( $phone ) ) {
-			$errors->add( 'invalid_phone', __( 'Số điện thoại không hợp lệ.', 'custom' ) );
+			$errors->add( 'invalid_phone', __( 'Số điện thoại không hợp lệ.', 'learn-press-custom' ) );
 		}
 
 		return $errors;
@@ -113,7 +113,7 @@ class Custom_LP_Phone {
 		$phone = $user ? $this->get_phone( $user->get_id() ) : '';
 		?>
 		<li class="form-field form-field__phone form-field__50">
-			<label for="billing_phone"><?php esc_html_e( 'Số điện thoại', 'custom' ); ?></label>
+			<label for="billing_phone"><?php esc_html_e( 'Số điện thoại', 'learn-press-custom' ); ?></label>
 			<div class="form-field-input">
 				<input
 					type="tel"
@@ -161,7 +161,7 @@ class Custom_LP_Phone {
 		if ( ! $this->user_can_access( $user_id ) ) {
 			return new WP_Error(
 				'missing_phone',
-				__( 'Bạn cần cập nhật số điện thoại trong phần Cài đặt tài khoản trước khi tham gia khóa học.', 'custom' )
+				__( 'Bạn cần cập nhật số điện thoại trong phần Cài đặt tài khoản trước khi tham gia khóa học.', 'learn-press-custom' )
 			);
 		}
 
@@ -176,7 +176,7 @@ class Custom_LP_Phone {
 		if ( ! $this->user_can_access( (int) $user_id ) ) {
 			$view->flag    = false;
 			$view->key     = 'missing_phone';
-			$view->message = __( 'Bạn cần cập nhật số điện thoại trong phần Cài đặt tài khoản trước khi học khóa học này.', 'custom' );
+			$view->message = __( 'Bạn cần cập nhật số điện thoại trong phần Cài đặt tài khoản trước khi học khóa học này.', 'learn-press-custom' );
 		}
 
 		return $view;

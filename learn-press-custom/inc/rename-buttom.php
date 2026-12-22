@@ -18,7 +18,7 @@ class Custom_LP_Rename_Button {
 
 	private function get_replacements() {
 		return array(
-			esc_html__( 'Buy Now', 'learnpress' ) => esc_html__( 'Mua ngay', 'custom' ),
+			esc_html__( 'Buy Now', 'learnpress' ) => esc_html__( 'Mua ngay', 'learn-press-custom' ),
 		);
 	}
 

@@ -22,7 +22,7 @@ class Custom_LP_Certificate_LinkedIn {
 			'default'       => 'no',
 			'type'          => 'checkbox',
 			'checkboxgroup' => '',
-			'desc'          => esc_html__( 'LinkedIn', 'custom' ),
+			'desc'          => esc_html__( 'LinkedIn', 'learn-press-custom' ),
 		);
 
 		$updated = array();
@@ -50,7 +50,7 @@ class Custom_LP_Certificate_LinkedIn {
 		}
 
 		$link  = 'https://www.linkedin.com/sharing/share-offsite/?url=';
-		$label = esc_html__( 'Share LinkedIn', 'custom' );
+		$label = esc_html__( 'Share LinkedIn', 'learn-press-custom' );
 		$icon  = CUSTOM_LP_URL . 'assets/images/linkedin.svg';
 
 		$linkedin_button = sprintf(
