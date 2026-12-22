@@ -1,4 +1,4 @@
-g<?php
+<?php
 /**
  * Plugin Name: Custom LearnPress
  * Description: Plugin tùy chỉnh với LearnPress.
@@ -62,10 +62,19 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/course-tab.php';
     require_once CUSTOM_LP_PATH . 'inc/change-icon.php';
     require_once CUSTOM_LP_PATH . 'inc/rename-buttom.php';
+    require_once CUSTOM_LP_PATH . 'inc/certificate-phone.php';
+    require_once CUSTOM_LP_PATH . 'inc/certificate-linkedin.php';
+    require_once CUSTOM_LP_PATH . 'inc/custom-buy-now.php';
+    require_once CUSTOM_LP_PATH . 'inc/elementor-widgets.php';
+    
+
 
     Custom_LP_Phone::instance();
     Custom_LP_Course_Tab::instance();
     Custom_LP_Change_Icon::instance();
     Custom_LP_Rename_Button::instance();
-
+    Custom_LP_Certificate_Phone::instance();
+    Custom_LP_Certificate_LinkedIn::instance();
+    Custom_LP_Buy_Now::instance();
+    Custom_LP_Elementor_Widgets::instance();
 }

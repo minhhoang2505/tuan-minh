@@ -72,7 +72,7 @@ class Custom_LP_Certificate_Phone {
 		}
 
 		$items['student_phone'] = array(
-			'class'      => 'lp-cert-insert-student-phone',c:\Users\Dell\Local Sites\demo\app\public\wp-content\plugins\learn-press-custom\inc\certificate-linkedin.php
+			'class'      => 'lp-cert-insert-student-phone',
 			'label'      => __( 'Phone Number', 'custom' ),
 			'icon'       => 'dashicons dashicons-phone',
 			'type_layer' => 'text-static',
@@ -126,13 +126,7 @@ class Custom_LP_Certificate_Phone {
 		return $replacements;
 	}
 
-	/**
-	 * Prevent LP_Helper::json_encode() from stripping quotes off numeric phone strings (e.g. "0901234567").
-	 *
-	 * @param string $phone
-	 *
-	 * @return string
-	 */
+
 	public function format_phone_for_json( $phone ) {
 		if ( '' !== $phone && preg_match( '/^[0-9]+[.,]?[0-9]?$/', $phone ) ) {
 			return $phone . ' ';
