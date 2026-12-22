@@ -1,0 +1,82 @@
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now {
+	display: grid;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: stretch;
+	width: 100%;
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now > form,
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now > a {
+	flex: 1 1 calc(50% - 5px);
+	min-width: 140px;
+	margin: 0;
+	display: flex;
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .lp-button {
+	width: 100%;
+	height: 100%;
+	min-height: 44px;
+	padding: 10px 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	text-align: center;
+	font-weight: 600;
+	border-radius: var(--lp-border-radius, 5px);
+	cursor: pointer;
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .lp-btn-add-item-to-cart,
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .lp-btn-woo-view-cart {
+	background-color: transparent;
+	color: var(--thim-body-primary-color, var(--lp-primary-color, #ffb606));
+	border: 2px solid var(--thim-body-primary-color, var(--lp-primary-color, #ffb606));
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .lp-btn-add-item-to-cart:hover,
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .lp-btn-woo-view-cart:hover {
+	background-color: var(--thim-body-primary-color, var(--lp-primary-color, #ffb606));
+	color: var(--lp-color-white, #fff);
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .custom-lp-btn-buy-now {
+	background-color: var(--thim-body-primary-color, var(--lp-primary-color, #ffb606));
+	color: var(--lp-color-white, #fff);
+	border: 2px solid var(--thim-body-primary-color, var(--lp-primary-color, #ffb606));
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .custom-lp-btn-buy-now:hover {
+	filter: brightness(0.92);
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .custom-lp-btn-buy-now.loading {
+	opacity: 0.75;
+	pointer-events: none;
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .custom-lp-btn-buy-now.loading::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: custom-lp-spin 0.6s linear infinite;
+}
+
+.wrap-btn-add-course-to-cart.custom-lp-has-buy-now .custom-lp-buy-now-error {
+	flex-basis: 100%;
+	font-size: 0.9em;
+	color: #d63638;
+	margin-top: 4px;
+}
+
+@keyframes custom-lp-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
