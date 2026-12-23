@@ -1,0 +1,222 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+class Custom_LP_Save_Time_Finished_Coursse {
+
+	const META_KEY_PREFIX = '_lp_finished_course_datetime_';
+
+	private static $instance = null;
+
+	private $profile_course_list_args = null;
+
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {
+		add_action( 'init', array( $this, 'ensure_end_time_column_is_date' ), 5 );
+		add_action( 'init', array( $this, 'disable_finished_course_side_effects' ), 20 );
+		add_action( 'learn-press/user-course-finished', array( $this, 'save_finished_date' ), 20, 3 );
+		add_action( 'learn_press_before_template_part', array( $this, 'start_profile_course_list_buffer' ), 10, 4 );
+		add_action( 'learn_press_after_template_part', array( $this, 'format_profile_course_list_end_date' ), 10, 4 );
+	}
+
+
+	public function ensure_end_time_column_is_date() {
+		if ( get_option( 'custom_lp_end_time_column_is_date' ) === '1' ) {
+			return;
+		}
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'learnpress_user_items';
+
+		$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		if ( $table_exists !== $table ) {
+			return;
+		}
+
+		$column = $wpdb->get_row( "SHOW COLUMNS FROM `{$table}` LIKE 'end_time'" );
+		if ( ! $column ) {
+			return;
+		}
+
+		if ( strtolower( $column->Type ) !== 'date' ) {
+			$result = $wpdb->query( "ALTER TABLE `{$table}` MODIFY COLUMN `end_time` DATE NULL DEFAULT NULL" );
+			if ( false === $result ) {
+				return;
+			}
+		}
+
+		update_option( 'custom_lp_end_time_column_is_date', '1', false );
+	}
+
+    public function disable_finished_course_side_effects() {
+		if ( class_exists( 'LP_Email_Hooks' ) ) {
+			remove_action(
+				'learn-press/user-course-finished',
+				array( LP_Email_Hooks::instance(), 'handle_send_email_on_background' ),
+				11
+			);
+		}
+
+		if ( class_exists( 'LP_Addon_Certificates_Preload' ) && ! empty( LP_Addon_Certificates_Preload::$addon ) ) {
+			remove_action(
+				'learn-press/user-course-finished',
+				array( LP_Addon_Certificates_Preload::$addon, 'update_user_certificate' ),
+				10
+			);
+		} elseif ( class_exists( 'LP_Addon_Certificates' ) ) {
+			remove_action(
+				'learn-press/user-course-finished',
+				array( LP_Addon_Certificates::instance(), 'update_user_certificate' ),
+				10
+			);
+		}
+	}
+	
+
+	public function save_finished_date( $course_id, $user_id, $user_item_id = 0 ) {
+		$course_id    = absint( $course_id );
+		$user_id      = absint( $user_id );
+		$user_item_id = absint( $user_item_id );
+
+		if ( ! $course_id || ! $user_id ) {
+			return;
+		}
+
+		$meta_key            = self::META_KEY_PREFIX . $course_id;
+		$first_finished_date = get_user_meta( $user_id, $meta_key, true );
+
+		if ( ! empty( $first_finished_date ) ) {
+			$date_to_save = $first_finished_date;
+		} else {
+			$date_to_save = gmdate( 'Y-m-d' );
+			update_user_meta( $user_id, $meta_key, $date_to_save );
+		}
+		
+
+		global $wpdb;
+		$table     = $wpdb->prefix . 'learnpress_user_items';
+		$item_type = defined( 'LP_COURSE_CPT' ) ? LP_COURSE_CPT : 'lp_course';
+		$status    = defined( 'LP_COURSE_FINISHED' ) ? LP_COURSE_FINISHED : 'finished';
+
+		if ( $user_item_id > 0 ) {
+			$wpdb->update(
+				$table,
+				array( 'end_time' => $date_to_save ),
+				array( 'user_item_id' => $user_item_id ),
+				array( '%s' ),
+				array( '%d' )
+			);
+		} else {
+			$wpdb->update(
+				$table,
+				array( 'end_time' => $date_to_save ),
+				array(
+					'user_id'   => $user_id,
+					'item_id'   => $course_id,
+					'item_type' => $item_type,
+					'status'    => $status,
+				),
+				array( '%s' ),
+				array( '%d', '%d', '%s', '%s' )
+			);
+		}
+
+		if ( class_exists( '\LearnPress\Models\UserItems\UserCourseModel' ) ) {
+			$user_course = \LearnPress\Models\UserItems\UserCourseModel::find( $user_id, $course_id, true );
+			if ( $user_course instanceof \LearnPress\Models\UserItems\UserCourseModel ) {
+				$user_course->clean_caches();
+			}
+		}
+	}
+
+
+	private function is_profile_course_list_template( $template_name ) {
+		return in_array(
+			$template_name,
+			array(
+				'profile/tabs/courses/course-list',
+				'profile/tabs/courses/course-list.php',
+			),
+			true
+		);
+	}
+
+	public function start_profile_course_list_buffer( $template_name, $template_path, $located, $args ) {
+		if ( ! $this->is_profile_course_list_template( $template_name ) ) {
+			return;
+		}
+
+		$this->profile_course_list_args = is_array( $args ) ? $args : array();
+		ob_start();
+	}
+
+	public function format_profile_course_list_end_date( $template_name, $template_path, $located, $args ) {
+		if ( ! $this->is_profile_course_list_template( $template_name ) || null === $this->profile_course_list_args ) {
+			return;
+		}
+
+		$html       = ob_get_clean();
+		$saved_args = $this->profile_course_list_args;
+		$this->profile_course_list_args = null;
+
+		if (
+			empty( $saved_args['user'] )
+			|| empty( $saved_args['course_ids'] )
+			|| ! is_array( $saved_args['course_ids'] )
+			|| ! class_exists( '\LearnPress\Models\CourseModel' )
+			|| ! class_exists( '\LearnPress\Models\UserItems\UserCourseModel' )
+			|| ! class_exists( '\LearnPress\TemplateHooks\UserItem\UserCourseTemplate' )
+		) {
+			echo $html;
+			return;
+		}
+
+		$user               = $saved_args['user'];
+		$userCourseTemplate = \LearnPress\TemplateHooks\UserItem\UserCourseTemplate::instance();
+		$replacements       = array();
+
+		foreach ( $saved_args['course_ids'] as $course_id ) {
+			$courseModel = \LearnPress\Models\CourseModel::find( $course_id, true );
+			if ( ! $courseModel ) {
+				continue;
+			}
+
+			$userCourseModel = \LearnPress\Models\UserItems\UserCourseModel::find( $user->get_id(), $course_id, true );
+			if ( ! $userCourseModel ) {
+				continue;
+			}
+
+			$first_finished_date = get_user_meta( $user->get_id(), self::META_KEY_PREFIX . $course_id, true );
+			if ( ! empty( $first_finished_date ) && class_exists( 'LP_Datetime' ) ) {
+				$end_date       = new LP_Datetime( $first_finished_date );
+				$end_date_str   = $end_date->format( LP_Datetime::I18N_FORMAT );
+				$replacements[] = sprintf( '<span class="lp-user-item end-date-time">%s</span>', $end_date_str );
+			} else {
+				$replacements[] = $userCourseTemplate->html_end_date_time( $userCourseModel, false );
+			}
+		}
+
+		if ( ! empty( $replacements ) ) {
+			$index = 0;
+			$html  = preg_replace_callback(
+				'/<span class="lp-user-item end-date-time">.*?<\/span>/s',
+				function ( $matches ) use ( $replacements, &$index ) {
+					if ( isset( $replacements[ $index ] ) ) {
+						$replacement = $replacements[ $index ];
+						$index++;
+						return $replacement;
+					}
+					return $matches[0];
+				},
+				$html
+			);
+		}
+
+		echo $html;
+	}
+}
