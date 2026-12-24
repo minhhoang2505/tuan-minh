@@ -9,23 +9,41 @@ if ( ! class_exists( 'LP_Settings_Custom_Wishlist' ) ) {
 	class LP_Settings_Custom_Wishlist extends LP_Abstract_Settings_Page {
 		public function __construct() {
 			$this->id   = 'custom-wishlist';
-			$this->text = esc_html__( 'Wishlist', 'learn-press-custom' );
+			$this->text = esc_html__( 'Custom', 'learn-press-custom' );
 
 			parent::__construct();
+
+			add_filter( 'learn-press/admin/submenu-has-sections', array( $this, 'force_section_nav' ), 10, 3 );
+		}
+
+		public function force_section_nav( $has_sections, $sections, $active_tab ) {
+			if ( $this->id === $active_tab && ! empty( $sections ) ) {
+				return true;
+			}
+
+			return $has_sections;
+		}
+
+		public function get_sections() {
+			return array(
+				'general' => esc_html__( 'Wishlist', 'learn-press-custom' ),
+			);
 		}
 
 		public function get_settings( $section = '', $tab = '' ) {
 			return array(
 				array(
-					'title' => esc_html__( 'Cài đặt Wishlist', 'learn-press-custom' ),
-					'type'  => 'title',
+					'type' => 'title',
 				),
 				array(
-					'title'       => esc_html__( 'Wishlist', 'learn-press-custom' ),
+					'title'       => esc_html__( 'Custom url', 'learn-press-custom' ),
 					'id'          => 'wishlist_tab_slug',
 					'default'     => 'wish-list',
 					'type'        => 'text',
 					'placeholder' => 'wish-list',
+				),
+				array(
+					'type' => 'sectionend',
 				),
 			);
 		}
