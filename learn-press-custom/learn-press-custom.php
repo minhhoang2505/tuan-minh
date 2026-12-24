@@ -68,6 +68,7 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/elementor-widgets.php';
     require_once CUSTOM_LP_PATH . 'inc/save-info-finished-course.php';
     require_once CUSTOM_LP_PATH . 'inc/slug-tab-wishlist.php';
+    require_once CUSTOM_LP_PATH . 'inc/change-icon-wishlist.php';
     
 
 
@@ -81,4 +82,5 @@ function custom_lp_init() {
     Custom_LP_Elementor_Widgets::instance();
     Custom_LP_Save_Time_Finished_Coursse::instance();
     Custom_Slug_Wishlist::instance();
+    Custom_LP_Wishlist::instance();
 }

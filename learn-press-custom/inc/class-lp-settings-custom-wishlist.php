@@ -27,7 +27,9 @@ if ( ! class_exists( 'LP_Settings_Custom_Wishlist' ) ) {
 		public function get_sections() {
 			return array(
 				'general' => esc_html__( 'Wishlist', 'learn-press-custom' ),
-			);
+				'section-one' => 'One',
+				'section-two' => 'Two',
+			);   
 		}
 
 		public function get_settings( $section = '', $tab = '' ) {

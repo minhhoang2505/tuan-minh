@@ -1,0 +1,14 @@
+.site button.lp-button-wishlist-action.wishlisted,
+.course-button-wishlist__wrapper-no-css button.lp-button-wishlist-action.wishlisted,
+button.lp-button-wishlist-action.wishlisted,
+button.lp-button-wishlist-action.wishlisted .has-been-added-to-wishlist {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 10px !important;
+	font-weight: 500;
+	line-height: 1.3;
+	background-color: aliceblue;
+	border-radius: 10px;
+	border: none;
+}
