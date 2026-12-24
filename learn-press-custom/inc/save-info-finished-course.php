@@ -97,10 +97,6 @@ class Custom_LP_Save_Time_Finished_Coursse {
 
 		global $wpdb;
 		$options_table = $this->get_options_table_name();
-		$table         = $wpdb->prefix . 'learnpress_user_items';
-		$results_table = $wpdb->prefix . 'learnpress_user_item_results';
-		$item_type     = defined( 'LP_COURSE_CPT' ) ? LP_COURSE_CPT : 'lp_course';
-		$status        = defined( 'LP_COURSE_FINISHED' ) ? LP_COURSE_FINISHED : 'finished';
 
 		$existing_option = $wpdb->get_row(
 			$wpdb->prepare(
@@ -110,114 +106,34 @@ class Custom_LP_Save_Time_Finished_Coursse {
 			)
 		);
 
-		$user_course = null;
-		if ( class_exists( '\LearnPress\Models\UserItems\UserCourseModel' ) ) {
-			$user_course = \LearnPress\Models\UserItems\UserCourseModel::find( $user_id, $course_id, true );
+		if ( ! empty( $existing_option ) && ! empty( $existing_option->end_time ) ) {
+			return;
 		}
 
-		$is_retake = ! empty( $existing_option ) && ! empty( $existing_option->end_time );
-		if ( ! $is_retake && $user_course instanceof \LearnPress\Models\UserItems\UserCourseModel && method_exists( $user_course, 'get_retaken_count' ) ) {
-			$is_retake = $user_course->get_retaken_count() > 0;
-		}
+		$date_to_save = gmdate( 'Y-m-d H:i:s' );
 
-		if ( $user_item_id <= 0 ) {
-			$user_item_id = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT `user_item_id` FROM `{$table}` WHERE `user_id` = %d AND `item_id` = %d AND `item_type` = %s AND `status` = %s ORDER BY `user_item_id` DESC LIMIT 1",
-					$user_id,
-					$course_id,
-					$item_type,
-					$status
-				)
+		if ( $existing_option ) {
+			$wpdb->update(
+				$options_table,
+				array(
+					'user_item_id' => $user_item_id,
+					'end_time'     => $date_to_save,
+				),
+				array( 'id' => (int) $existing_option->id ),
+				array( '%d', '%s' ),
+				array( '%d' )
 			);
-		}
-
-		$results_table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $results_table ) ) === $results_table;
-		$latest_result_id     = 0;
-		if ( $results_table_exists && $user_item_id > 0 ) {
-			$latest_result_id = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT `id` FROM `{$results_table}` WHERE `user_item_id` = %d ORDER BY `id` DESC LIMIT 1",
-					$user_item_id
-				)
-			);
-		}
-
-		if ( $is_retake ) {
-			if ( $user_item_id > 0 ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE `{$table}` SET `end_time` = NULL WHERE `user_item_id` = %d",
-						$user_item_id
-					)
-				);
-			}
-
-			if ( $latest_result_id > 0 ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE `{$results_table}` SET `end_time` = NULL WHERE `id` = %d",
-						$latest_result_id
-					)
-				);
-			}
 		} else {
-			$date_to_save = gmdate( 'Y-m-d H:i:s' );
-
-			if ( $existing_option ) {
-				$wpdb->update(
-					$options_table,
-					array(
-						'user_item_id' => $user_item_id,
-						'end_time'     => $date_to_save,
-					),
-					array( 'id' => (int) $existing_option->id ),
-					array( '%d', '%s' ),
-					array( '%d' )
-				);
-			} else {
-				$wpdb->insert(
-					$options_table,
-					array(
-						'user_id'      => $user_id,
-						'course_id'    => $course_id,
-						'user_item_id' => $user_item_id,
-						'end_time'     => $date_to_save,
-					),
-					array( '%d', '%d', '%d', '%s' )
-				);
-			}
-
-			if ( $user_item_id > 0 ) {
-				$wpdb->update(
-					$table,
-					array( 'end_time' => $date_to_save ),
-					array( 'user_item_id' => $user_item_id ),
-					array( '%s' ),
-					array( '%d' )
-				);
-			}
-
-			if ( $latest_result_id > 0 ) {
-				$wpdb->update(
-					$results_table,
-					array( 'end_time' => $date_to_save ),
-					array( 'id' => $latest_result_id ),
-					array( '%s' ),
-					array( '%d' )
-				);
-			}
-		}
-
-		if ( $user_course instanceof \LearnPress\Models\UserItems\UserCourseModel ) {
-			$user_course->clean_caches();
-		}
-
-		if ( $user_item_id > 0 && class_exists( '\LearnPress\Models\UserItemResults\UserItemResultModel' ) ) {
-			$user_item_result = \LearnPress\Models\UserItemResults\UserItemResultModel::find_by_user_item_id( $user_item_id );
-			if ( $user_item_result instanceof \LearnPress\Models\UserItemResults\UserItemResultModel ) {
-				$user_item_result->clean_caches();
-			}
+			$wpdb->insert(
+				$options_table,
+				array(
+					'user_id'      => $user_id,
+					'course_id'    => $course_id,
+					'user_item_id' => $user_item_id,
+					'end_time'     => $date_to_save,
+				),
+				array( '%d', '%d', '%d', '%s' )
+			);
 		}
 	}
 
