@@ -1,62 +1,38 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'LP_Abstract_Settings_Page' ) ) {
-	return;
-}
+class Custom_LP_Wishlist {
+	private static $instance = null;
 
-if ( ! class_exists( 'LP_Settings_Custom_Wishlist' ) ) {
-	class LP_Settings_Custom_Wishlist extends LP_Abstract_Settings_Page {
-		public function __construct() {
-			$this->id   = 'custom-wishlist';
-			$this->text = esc_html__( 'Custom', 'learn-press-custom' );
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-			parent::__construct();
-			add_filter( 'learn-press/admin/submenu-has-sections', array( $this, 'force_section_nav' ), 10, 3 );
+	private function __construct() {
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_wishlist_css' ) );
+		add_filter( 'lp/wishlist/course/button/action/layout-classic', array( $this, 'change_wishlisted_text' ) );
+		add_filter( 'lp/wishlist/course/button/action/layout-modern', array( $this, 'change_wishlisted_text' ) );
+		add_filter( 'lp/wishlist/course/button/action/layout-icon-only', array( $this, 'change_wishlisted_text' ) );
+	}
+	public function register_wishlist_css() {
+		wp_enqueue_style( 'custom-lp-wishlist', CUSTOM_LP_URL . 'assets/css/custom-wishlist.css', array(), CUSTOM_LP_VERSION );
+	}
+
+	public function change_wishlisted_text( $buttons ) {
+		$enable_change_text = class_exists( 'LP_Settings' )
+			? LP_Settings::get_option( 'wishlist_text', 'yes' )
+			: get_option( 'learn_press_wishlist_text', 'yes' );
+
+		if ( 'yes' !== $enable_change_text ) {
+			return $buttons;
 		}
 
-		public function force_section_nav( $has_sections, $sections, $active_tab ) {
-			if ( $this->id === $active_tab && ! empty( $sections ) ) {
-				return true;
-			}
-
-			return $has_sections;
+		if ( is_array( $buttons ) ) {
+			$buttons['remove'] = sprintf('<span class="has-been-added-to-wishlist">%s</span>', esc_html__( 'Đã yêu thích', 'learn-press-custom' ));
 		}
-
-		public function get_sections() {
-			return array(
-				'wishlist' => esc_html__( 'Wishlist', 'learn-press-custom' ),
-			);
-		}
-
-		public function get_settings( $section = '', $tab = '' ) {
-			return array(
-				array(
-					'type' => 'title',
-				),
-				array(
-					'title'       => esc_html__( 'Custom url', 'learn-press-custom' ),
-					'id'          => 'wishlist_tab_slug',
-					'default'     => 'wish-list',
-					'type'        => 'text',
-					'placeholder' => 'wish-list',
-				),
-				array(
-					'title'   => esc_html__( 'Đổi chữ wishlist', 'learn-press-custom' ),
-					'id'      => 'wishlist_text',
-					'default' => 'yes',
-					'type'    => 'checkbox',
-					'desc'    => esc_html__( 'Hiển thị chữ "Đã yêu thích" thay cho biểu tượng trái tim.', 'learn-press-custom' ),
-				),
-				array(
-					'type' => 'sectionend',
-				),
-			);
-		}
-
-		public function save_settings( $section = null, $tab = '' ) {
-			parent::save_settings( $section, $tab );
-			flush_rewrite_rules();
-		}
+		return $buttons;
 	}
 }
