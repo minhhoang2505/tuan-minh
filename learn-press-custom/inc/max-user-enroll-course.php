@@ -51,7 +51,7 @@ class Custom_Max_User_Enroll_Course {
 	private function insert_slots_before_key( array $section, int $remaining, array $target_keys ): array {
 		$slots_html  = sprintf(
 			'<p class="lp-course-slots-remaining">%s</p>',
-			sprintf( esc_html__( 'Còn %d chỗ', 'learn press-custom' ), $remaining )
+			sprintf( esc_html__( 'Còn %d chỗ', 'learn-press-custom' ), $remaining )
 		);
 		$new_section = array();
 		$inserted    = false;
@@ -87,7 +87,7 @@ class Custom_Max_User_Enroll_Course {
 
 			return new WP_Error(
 				'course_out_of_stock',
-				__( 'Course đã đủ user', 'learn press-custom' )
+				__( 'Course đã đủ user', 'learn-press-custom' )
 			);
 		}
 
@@ -124,7 +124,7 @@ class Custom_Max_User_Enroll_Course {
 
 		$message_html = sprintf(
 			'<p class="lp-course-full-message">%s</p>',
-			esc_html__( 'Course đã đủ userrr', 'learn press-custom' )
+			esc_html__( 'Course đã đủ userrr', 'learn-press-custom' )
 		);
 		$disabled_btn = sprintf(
 			'<button type="button" class="lp-button button-enroll-course" disabled="disabled" aria-disabled="true" style="opacity:0.6;cursor:not-allowed;">%s</button>',
@@ -159,8 +159,8 @@ class Custom_Max_User_Enroll_Course {
 
 		if ( $this->get_remaining_slots( $course_model ) <= 0 && ! $this->is_user_already_enrolled( $course_model, false ) ) {
 			wp_die(
-				esc_html__( 'Course đã đủ user', 'learn press-custom' ),
-				esc_html__( 'Thông báo', 'learn press-custom' ),
+				esc_html__( 'Course đã đủ user', 'learn-press-custom' ),
+				esc_html__( 'Thông báo', 'learn-press-custom' ),
 				array(
 					'response'  => 403,
 					'back_link' => true,
