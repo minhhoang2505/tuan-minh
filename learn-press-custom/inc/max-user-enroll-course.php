@@ -21,6 +21,7 @@ class Custom_Max_User_Enroll_Course {
 		add_filter( 'learn-press/user/can-enroll/course', array( $this, 'check_max_enroll' ), 10, 3 );
 		add_filter( 'learn-press/course/html-button-enroll', array( $this, 'render_button_slots' ), 20, 3 );
 		add_filter( 'learn-press/course/html-button-purchase', array( $this, 'render_button_slots' ), 20, 3 );
+		add_filter( 'elementor/widget/render_content', array( $this, 'render_elementor_course_slots' ), 2, 2 );
 		add_action( 'template_redirect', array( $this, 'block_direct_enroll_link' ) );
 	}
 
@@ -139,6 +140,75 @@ class Custom_Max_User_Enroll_Course {
 		);
 	}
 
+    
+
+	/**
+	 * Hiển thị thông tin slot còn lại dưới phần trình độ học vấn và disable nút Đăng ký ngay trên Elementor khi đủ user.
+	 */
+	public function render_elementor_course_slots( $content, $widget ) {
+		if ( ! is_object( $widget ) || ! method_exists( $widget, 'get_name' ) ) {
+			return $content;
+		}
+
+		$course    = function_exists( 'learn_press_get_course' ) ? learn_press_get_course() : false;
+		$course_id = $course ? $course->get_id() : get_the_ID();
+		if ( ! $course_id || LP_COURSE_CPT !== get_post_type( $course_id ) ) {
+			return $content;
+		}
+
+		$course_model = CourseModel::find( $course_id, true );
+		if ( ! ( $course_model instanceof CourseModel ) ) {
+			return $content;
+		}
+
+		$max_students = $this->get_max_students( $course_model );
+		if ( $max_students <= 0 ) {
+			return $content;
+		}
+
+		$widget_name = $widget->get_name();
+		$remaining   = $this->get_remaining_slots( $course_model );
+
+		if ( in_array( $widget_name, array( 'thim-loop-course-meta', 'thim-ekits-course-meta' ), true ) ) {
+			if ( false === strpos( $content, 'thim-ekit-single-course__meta__level' ) ) {
+				return $content;
+			}
+
+			$slot_text  = ( $remaining > 0 )
+				? sprintf( esc_html__( 'Còn %d chỗ', 'learn-press-custom' ), $remaining )
+				: esc_html__( 'Course đã đủ user', 'learn-press-custom' );
+			$slot_class = ( $remaining > 0 ) ? 'lp-course-slots-remaining' : 'lp-course-full-message';
+			$slot_html  = sprintf(
+				'<div class="thim-ekit-single-course__meta__slots %s" style="margin-top:4px;"><span class="value">%s</span></div>',
+				esc_attr( $slot_class ),
+				$slot_text
+			);
+
+			return $content . $slot_html;
+		}
+
+		if ( $remaining <= 0 && ! $this->is_user_already_enrolled( $course_model, false ) ) {
+			$is_register_btn = ( 'thim-loop-course-buttons' === $widget_name )
+				|| ( 'button' === $widget_name && false !== strpos( $content, get_permalink( $course_id ) ) );
+
+			if ( $is_register_btn ) {
+				$content = preg_replace( '/\shref=(["\']).*?\1/i', '', $content );
+				$content = preg_replace(
+					'/(<a\b[^>]*class=(["\'])[^"\']*elementor-button[^"\']*\2)/i',
+					'$1 aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:0.6;cursor:not-allowed;"',
+					$content
+				);
+				$content = preg_replace(
+					'/(<button\b)/i',
+					'$1 disabled="disabled" aria-disabled="true" style="opacity:0.6;cursor:not-allowed;"',
+					$content
+				);
+			}
+		}
+
+		return $content;
+	}
+
 	public function block_direct_enroll_link() {
 		if ( wp_doing_ajax() || ! isset( $_REQUEST['enroll-course'] ) ) {
 			return;
@@ -160,7 +230,7 @@ class Custom_Max_User_Enroll_Course {
 		if ( $this->get_remaining_slots( $course_model ) <= 0 && ! $this->is_user_already_enrolled( $course_model, false ) ) {
 			wp_die(
 				esc_html__( 'Course đã đủ user', 'learn-press-custom' ),
-				esc_html__( 'Thông báo', 'learn-press-custom' ),
+				esc_html__( 'Thông báo', 'lear- press-custom' ),
 				array(
 					'response'  => 403,
 					'back_link' => true,
