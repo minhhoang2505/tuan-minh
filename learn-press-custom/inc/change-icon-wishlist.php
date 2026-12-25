@@ -29,7 +29,6 @@ class Custom_LP_Wishlist {
 		if ( 'yes' !== $enable_change_text ) {
 			return $buttons;
 		}
-
 		if ( is_array( $buttons ) ) {
 			$buttons['remove'] = sprintf('<span class="has-been-added-to-wishlist">%s</span>', esc_html__( 'Đã yêu thích', 'learn-press-custom' ));
 		}
