@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Plugin Name: Custom LearnPress
  * Description: Plugin tùy chỉnh với LearnPress.
@@ -8,52 +9,55 @@
  * Requires Plugins: learnpress
  */
 
-defined( 'ABSPATH' ) || exit;
+defined('ABSPATH') || exit;
 
-define( 'CUSTOM_LP_VERSION', '1.0.0' );
-define( 'CUSTOM_LP_FILE', __FILE__ );
-define( 'CUSTOM_LP_PATH', plugin_dir_path( __FILE__ ) );
-define( 'CUSTOM_LP_URL', plugin_dir_url( __FILE__ ) );
+define('CUSTOM_LP_VERSION', '1.0.0');
+define('CUSTOM_LP_FILE', __FILE__);
+define('CUSTOM_LP_PATH', plugin_dir_path(__FILE__));
+define('CUSTOM_LP_URL', plugin_dir_url(__FILE__));
 
 /**
  * Chạy khi ACTIVE plugin
  */
-register_activation_hook( __FILE__, 'custom_lp_activate' );
-function custom_lp_activate() {
-    if ( ! function_exists( 'is_plugin_active' ) ) {
+register_activation_hook(__FILE__, 'custom_lp_activate');
+function custom_lp_activate()
+{
+    if (! function_exists('is_plugin_active')) {
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
     }
 
     // Kiểm tra LearnPress đã được cài và bật chưa
-    if ( ! is_plugin_active( 'learnpress/learnpress.php' ) ) {
-        deactivate_plugins( plugin_basename( __FILE__ ) );
+    if (! is_plugin_active('learnpress/learnpress.php')) {
+        deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
             'Plugin này cần LearnPress được cài đặt và kích hoạt trước.',
             'Lỗi kích hoạt',
-            array( 'back_link' => true )
+            array('back_link' => true)
         );
     }
 
-    add_option( 'custom_lp_version', CUSTOM_LP_VERSION );
+    add_option('custom_lp_version', CUSTOM_LP_VERSION);
 }
 
 /**
  * Chạy khi DEACTIVE plugin
  */
-register_deactivation_hook( __FILE__, 'custom_lp_deactivate' );
-function custom_lp_deactivate() {
+register_deactivation_hook(__FILE__, 'custom_lp_deactivate');
+function custom_lp_deactivate()
+{
     flush_rewrite_rules();
 }
 
 /**
  * Khởi chạy plugin sau khi tất cả plugin đã load
  */
-add_action( 'plugins_loaded', 'custom_lp_init' );
-function custom_lp_init() {
-    if ( ! class_exists( 'LearnPress' ) ) {
-        add_action( 'admin_notices', function () {
+add_action('plugins_loaded', 'custom_lp_init');
+function custom_lp_init()
+{
+    if (! class_exists('LearnPress')) {
+        add_action('admin_notices', function () {
             echo '<div class="notice notice-error"><p>Plugin Custom LearnPress cần LearnPress để hoạt động.</p></div>';
-        } );
+        });
         return;
     }
 
@@ -69,8 +73,8 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/save-info-finished-course.php';
     require_once CUSTOM_LP_PATH . 'inc/slug-tab-wishlist.php';
     require_once CUSTOM_LP_PATH . 'inc/change-icon-wishlist.php';
-    require_once CUSTOM_LP_PATH . 'inc/max-user-enroll-course.php';
-    
+    require_once CUSTOM_LP_PATH . 'inc/max-user-enrolll-course.php';
+
 
 
     Custom_LP_Phone::instance();
