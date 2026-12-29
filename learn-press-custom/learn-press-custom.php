@@ -74,6 +74,7 @@ function custom_lp_init()
     require_once CUSTOM_LP_PATH . 'inc/slug-tab-wishlist.php';
     require_once CUSTOM_LP_PATH . 'inc/change-icon-wishlist.php';
     require_once CUSTOM_LP_PATH . 'inc/max-user-enroll-course.php';
+    require_once CUSTOM_LP_PATH . 'inc/course-enroll-notice.php';
 
 
 
@@ -89,4 +90,5 @@ function custom_lp_init()
     Custom_Slug_Wishlist::instance();
     Custom_LP_Wishlist::instance();
     Custom_Max_User_Enroll_Course::instance();
+    Custom_LP_Course_Enroll_Notice::instance();
 }
