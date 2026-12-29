@@ -73,7 +73,7 @@ function custom_lp_init()
     require_once CUSTOM_LP_PATH . 'inc/save-info-finished-course.php';
     require_once CUSTOM_LP_PATH . 'inc/slug-tab-wishlist.php';
     require_once CUSTOM_LP_PATH . 'inc/change-icon-wishlist.php';
-    require_once CUSTOM_LP_PATH . 'inc/max-user-enrolll-course.php';
+    require_once CUSTOM_LP_PATH . 'inc/max-user-enroll-course.php';
 
 
 
