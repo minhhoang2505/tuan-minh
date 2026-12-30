@@ -46,7 +46,7 @@ class Custom_Add_info_order_detail {
 		$status          = str_replace( 'lp-', '', strtolower( (string) $order->get_status() ) );
 		$status_messages = array(
 			'completed'   => __( 'Bạn đã có thể vào học.', 'learn-press-custom' ),
-			'in-progress' => __( 'Khóa học sẽ mở sau khi đơn được xác nhận thanh toán.', 'learn-press-custom' ),
+			'processing' => __( 'Khóa học sẽ mở sau khi đơn được xác nhận thanh toán.', 'learn-press-custom' ),
             'pending'     => __( 'Đang chờ sử lý', 'learn-press-custom'),
 			'cancelled'   => __( 'Đơn không thành công, vui lòng đặt lại.', 'learn-press-custom' ),
 			'failed'      => __( 'Đơn không thành công, vui lòng đặt lại.', 'learn-press-custom' ),
