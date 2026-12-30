@@ -76,6 +76,7 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/expiration-time-notice.php';
     require_once CUSTOM_LP_PATH . 'inc/quiz_notice.php';
     require_once CUSTOM_LP_PATH . 'inc/add-info-order-detail.php';
+    require_once CUSTOM_LP_PATH . 'inc/add-info-order.php';
     
 
 
@@ -97,4 +98,5 @@ function custom_lp_init() {
     Custom_LP_Expiration_Time_Notice::instance();
     Custom_Quiz_Notice::instance();
     Custom_Add_info_order_detail::instance();
+    Custom_Add_Info_Order::instance();
 }
