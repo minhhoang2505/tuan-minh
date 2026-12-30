@@ -74,7 +74,7 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/course-count-student.php';
     require_once CUSTOM_LP_PATH . 'inc/course-count-student-enroll.php';
     require_once CUSTOM_LP_PATH . 'inc/expiration-time-notice.php';
-    require_once CUSTOM_LP_PATH . 'inc/qiuz_notice.php';
+    require_once CUSTOM_LP_PATH . 'inc/quiz_notice.php';
     require_once CUSTOM_LP_PATH . 'inc/add-info-order-detail.php';
     
 
