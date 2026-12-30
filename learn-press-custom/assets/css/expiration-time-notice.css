@@ -1,0 +1,31 @@
+.custom-lp-expiration-notice {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+	padding: 12px 16px;
+	border-radius: 6px;
+	border: 1px solid #97b6da;
+	background-color: #f8fafc;
+	color: #334e68;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.custom-lp-expiration-notice p {
+	margin: 0;
+}
+
+.custom-lp-expiration-notice.custom-lp-expiration-notice--urgent {
+	border-color: #fca5a5;
+	background-color: #fef2f2;
+	color: #991b1b;
+	font-size: 15px;
+	font-weight: 600;
+	box-shadow: 0 2px 8px rgba(220, 38, 38, 0.12);
+}
+
+.custom-lp-expiration-notice--urgent strong {
+	color: #dc2626;
+	font-size: 16px;
+}
