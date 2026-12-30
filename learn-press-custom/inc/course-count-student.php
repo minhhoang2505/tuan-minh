@@ -6,12 +6,7 @@ use LearnPress\Models\CourseModel;
 class Custom_LP_Course_Count_Student {
 
 	private static $instance = null;
-    
-	private $target_themes = array(
-		'eduma',
-		'twentytwentyfive',
-		'twentytwentyone',
-	);
+
 
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -25,14 +20,6 @@ class Custom_LP_Course_Count_Student {
 		add_filter( 'learn-press/layout/list-courses/item/meta-data', array( $this, 'hide_zero_students_meta_data' ), 10, 3 );
 		add_filter( 'learn-press/layout/list-courses/item/section/bottom/end', array( $this, 'hide_zero_students_eduma_section' ), 35, 3 );
 		add_filter( 'render_block', array( $this, 'hide_zero_students_block' ), 10, 3 );
-	}
-
-	private function is_target_theme() {
-		$stylesheet = function_exists( 'get_stylesheet' ) ? get_stylesheet() : '';
-		$template   = function_exists( 'get_template' ) ? get_template() : '';
-
-		return in_array( $stylesheet, $this->target_themes, true )
-			|| in_array( $template, $this->target_themes, true );
 	}
 
 
@@ -52,7 +39,7 @@ class Custom_LP_Course_Count_Student {
 	}
 
 	public function hide_zero_students_loop_template( $located, $template_name, $args, $template_path, $default_path ) {
-		if ( ! $this->is_target_theme() || 'loop/course/students.php' !== $template_name ) {
+		if ( 'loop/course/students.php' !== $template_name ) {
 			return $located;
 		}
 
@@ -69,7 +56,7 @@ class Custom_LP_Course_Count_Student {
 	}
 
 	public function hide_zero_students_meta_data( $meta_data, $course, $settings ) {
-		if ( ! $this->is_target_theme() || ! is_array( $meta_data ) || empty( $meta_data['student'] ) ) {
+		if (! is_array( $meta_data ) || empty( $meta_data['student'] ) ) {
 			return $meta_data;
 		}
 
@@ -81,7 +68,7 @@ class Custom_LP_Course_Count_Student {
 	}
 
 	public function hide_zero_students_eduma_section( $sections, $course, $settings ) {
-		if ( ! $this->is_target_theme() || ! is_array( $sections ) || empty( $sections['student'] ) ) {
+		if (! is_array( $sections ) || empty( $sections['student'] ) ) {
 			return $sections;
 		}
 
@@ -93,7 +80,7 @@ class Custom_LP_Course_Count_Student {
 	}
 
 	public function hide_zero_students_block( $block_content, $block, $instance = null ) {
-		if ( ! $this->is_target_theme() || ! is_array( $block ) || empty( $block['blockName'] ) || 'learnpress/course-student' !== $block['blockName'] ) {
+		if (! is_array( $block ) || empty( $block['blockName'] ) || 'learnpress/course-student' !== $block['blockName'] ) {
 			return $block_content;
 		}
 

@@ -27,11 +27,11 @@ class Custom_Max_User_Enroll_Course
 		add_filter('learn-press/layout/list-courses/item/meta-data', array($this, 'render_archive_course_slot'), 20, 3);
 		add_filter('learn-press/layout/list-courses/item/section/bottom/end', array($this, 'render_eduma_archive_course_slot'), 30, 3);
 		add_filter('learn-press/layout/list-courses/item/section/bottom/end', array($this, 'disable_archive_full_button'), 20, 3);
-		add_filter( 'elementor/widget/render_content', array( $this, 'render_elementor_course_slots' ), 2, 2 );
+		add_filter('elementor/widget/render_content', array($this, 'render_elementor_course_slots'), 2, 2);
 		add_filter('render_block', array($this, 'render_twenty_twenty_five_archive_course_slot'), 20, 3);
 		add_filter('render_block', array($this, 'disable_twenty_twenty_five_archive_full_button'), 20, 3);
+		add_filter('render_block', array($this, 'disable_twenty_twenty_five_single_full_button'), 20, 3);
 		add_action('template_redirect', array($this, 'block_direct_enroll_link'));
-		
 	}
 
 	private function get_max_students(CourseModel $course_model): int
@@ -243,53 +243,54 @@ class Custom_Max_User_Enroll_Course
 	}
 
 
-	public function render_elementor_course_slots( $content, $widget ) {
-		if ( ! is_object( $widget ) || ! method_exists( $widget, 'get_name' ) ) {
+	public function render_elementor_course_slots($content, $widget)
+	{
+		if (! is_object($widget) || ! method_exists($widget, 'get_name')) {
 			return $content;
 		}
-		$course    = function_exists( 'learn_press_get_course' ) ? learn_press_get_course() : false;
+		$course    = function_exists('learn_press_get_course') ? learn_press_get_course() : false;
 		$course_id = $course ? $course->get_id() : get_the_ID();
-		if ( ! $course_id || LP_COURSE_CPT !== get_post_type( $course_id ) ) {
+		if (! $course_id || LP_COURSE_CPT !== get_post_type($course_id)) {
 			return $content;
 		}
 
-		$course_model = CourseModel::find( $course_id, true );
-		if ( ! ( $course_model instanceof CourseModel ) ) {
+		$course_model = CourseModel::find($course_id, true);
+		if (! ($course_model instanceof CourseModel)) {
 			return $content;
 		}
 
-		$max_students = $this->get_max_students( $course_model );
-		if ( $max_students <= 0 ) {
+		$max_students = $this->get_max_students($course_model);
+		if ($max_students <= 0) {
 			return $content;
 		}
 
 		$widget_name = $widget->get_name();
-		$remaining   = $this->get_remaining_slots( $course_model );
+		$remaining   = $this->get_remaining_slots($course_model);
 
-		if ( in_array( $widget_name, array( 'thim-loop-course-meta', 'thim-ekits-course-meta' ), true ) ) {
-			if ( false === strpos( $content, 'thim-ekit-single-course__meta__level' ) ) {
+		if (in_array($widget_name, array('thim-loop-course-meta', 'thim-ekits-course-meta'), true)) {
+			if (false === strpos($content, 'thim-ekit-single-course__meta__level')) {
 				return $content;
 			}
 
-			$slot_text  = ( $remaining > 0 )
-				? sprintf( esc_html__( 'Còn %d chỗ', 'learn-press-custom' ), $remaining )
-				: esc_html__( 'Course đã đủ user', 'learn-press-custom' );
-			$slot_class = ( $remaining > 0 ) ? 'lp-course-slots-remaining' : 'lp-course-full-message';
+			$slot_text  = ($remaining > 0)
+				? sprintf(esc_html__('Còn %d chỗ', 'learn-press-custom'), $remaining)
+				: esc_html__('Course đã đủ user', 'learn-press-custom');
+			$slot_class = ($remaining > 0) ? 'lp-course-slots-remaining' : 'lp-course-full-message';
 			$slot_html  = sprintf(
 				'<div class="thim-ekit-single-course__meta__slots %s" style="margin-top:4px;"><span class="value">%s</span></div>',
-				esc_attr( $slot_class ),
+				esc_attr($slot_class),
 				$slot_text
 			);
 
 			return $content . $slot_html;
 		}
 
-		if ( $remaining <= 0 && ! $this->is_user_already_enrolled( $course_model, false ) ) {
-			$is_register_btn = ( 'thim-loop-course-buttons' === $widget_name )
-				|| ( 'button' === $widget_name && false !== strpos( $content, get_permalink( $course_id ) ) );
+		if ($remaining <= 0 && ! $this->is_user_already_enrolled($course_model, false)) {
+			$is_register_btn = ('thim-loop-course-buttons' === $widget_name)
+				|| ('button' === $widget_name && false !== strpos($content, get_permalink($course_id)));
 
-			if ( $is_register_btn ) {
-				$content = preg_replace( '/\shref=(["\']).*?\1/i', '', $content );
+			if ($is_register_btn) {
+				$content = preg_replace('/\shref=(["\']).*?\1/i', '', $content);
 				$content = preg_replace(
 					'/(<a\b[^>]*class=(["\'])[^"\']*elementor-button[^"\']*\2)/i',
 					'$1 aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:0.6;cursor:not-allowed;"',
@@ -305,7 +306,9 @@ class Custom_Max_User_Enroll_Course
 
 		return $content;
 	}
-// mới update kasijfiao
+
+
+
 	private function append_inline_style(string $tag, string $extra_style): string
 	{
 		if (preg_match('/\sstyle=(["\'])(.*?)\1/i', $tag, $matches)) {
@@ -325,7 +328,13 @@ class Custom_Max_User_Enroll_Course
 		$html = preg_replace_callback(
 			'/<a\b[^>]*>/i',
 			function ($matches) {
-				$tag = preg_replace('/^(<a\b)/i', '$1 aria-disabled="true" tabindex="-1"', $matches[0], 1);
+				$tag = $matches[0];
+				if (false === stripos($tag, 'aria-disabled=')) {
+					$tag = preg_replace('/^(<a\b)/i', '$1 aria-disabled="true"', $tag, 1);
+				}
+				if (false === stripos($tag, 'tabindex=')) {
+					$tag = preg_replace('/^(<a\b)/i', '$1 tabindex="-1"', $tag, 1);
+				}
 				return $this->append_inline_style($tag, 'pointer-events:none;opacity:0.6;cursor:not-allowed;');
 			},
 			$html
@@ -336,7 +345,13 @@ class Custom_Max_User_Enroll_Course
 		$html      = preg_replace_callback(
 			'/<button\b[^>]*>/i',
 			function ($matches) use ($btn_style) {
-				$tag = preg_replace('/^(<button\b)/i', '$1 disabled="disabled" aria-disabled="true"', $matches[0], 1);
+				$tag = $matches[0];
+				if (false === stripos($tag, 'disabled=')) {
+					$tag = preg_replace('/^(<button\b)/i', '$1 disabled="disabled"', $tag, 1);
+				}
+				if (false === stripos($tag, 'aria-disabled=')) {
+					$tag = preg_replace('/^(<button\b)/i', '$1 aria-disabled="true"', $tag, 1);
+				}
 				return $this->append_inline_style($tag, $btn_style);
 			},
 			$html
@@ -432,6 +447,39 @@ class Custom_Max_User_Enroll_Course
 		return $block_content;
 	}
 
+	public function disable_twenty_twenty_five_single_full_button($block_content, $block, $instance)
+	{
+		if (! is_array($block) || empty($block['blockName']) || 'learnpress/course-button' !== $block['blockName']) {
+			return $block_content;
+		}
+
+		$course_model = (is_object($instance) && isset($instance->context['courseModel']))
+			? $instance->context['courseModel']
+			: null;
+
+		if (! ($course_model instanceof CourseModel)) {
+			$course_id    = get_the_ID();
+			$course_model = ($course_id && LP_COURSE_CPT === get_post_type($course_id))
+				? CourseModel::find($course_id, true)
+				: null;
+		}
+
+		if (! ($course_model instanceof CourseModel)) {
+			return $block_content;
+		}
+
+		if (
+			$this->get_max_students($course_model) > 0
+			&& $this->get_remaining_slots($course_model) <= 0
+			&& ! $this->is_user_already_enrolled($course_model, false)
+		) {
+			$block_content = preg_replace('/\sstyle=(["\'])opacity:0\.6;cursor:not-allowed;\1/i', '', $block_content);
+			return $this->disable_html_buttons($block_content);
+		}
+
+		return $block_content;
+	}
+
 	public function block_direct_enroll_link()
 	{
 		if (wp_doing_ajax() || ! isset($_REQUEST['enroll-course'])) {
@@ -457,7 +505,7 @@ class Custom_Max_User_Enroll_Course
 				esc_html__('Thông báo', 'learn- press-custom'),
 				array(
 					'response'  => 403,
-					'back_link' => true, 
+					'back_link' => true,
 				)
 			);
 		}

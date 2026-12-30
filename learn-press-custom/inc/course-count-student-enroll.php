@@ -6,11 +6,6 @@ use LearnPress\Models\CourseModel;
 class Custom_Count_Student_Enroll_Archive_Course {
     private static $instance;
 
-    private $target_themes = array(
-        'eduma',
-        'twentytwentyfive',
-        'twentytwentyone',
-    );
 
     public static function instance() {
         if ( self::$instance === null ) {
@@ -23,14 +18,6 @@ class Custom_Count_Student_Enroll_Archive_Course {
         add_filter( 'learn-press/layout/list-courses/item/meta-data', array( $this, 'render_number_student_enroll_course' ), 20, 3 );
         add_filter( 'learn-press/layout/list-courses/item/section/bottom/end', array( $this, 'render_eduma_number_student_enroll_course' ), 30, 3 );
         add_filter( 'render_block', array( $this, 'render_number_student_enroll_course_twenty_twenty_five' ), 10, 3 );
-    }
-
-    private function is_target_theme(): bool {
-        $stylesheet = function_exists( 'get_stylesheet' ) ? get_stylesheet() : '';
-        $template   = function_exists( 'get_template' ) ? get_template() : '';
-
-        return in_array( $stylesheet, $this->target_themes, true )
-            || in_array( $template, $this->target_themes, true );
     }
 
     private function get_real_student_count( $course ): int {
@@ -66,7 +53,7 @@ class Custom_Count_Student_Enroll_Archive_Course {
     }
 
     public function render_number_student_enroll_course( $meta_data, $course, $settings ) {
-        if ( ! $this->is_target_theme() || ! is_array( $meta_data ) || ! is_object( $course ) ) {
+        if (! is_array( $meta_data ) || ! is_object( $course ) ) {
             return $meta_data;
         }
 
@@ -76,7 +63,7 @@ class Custom_Count_Student_Enroll_Archive_Course {
     }
 
     public function render_eduma_number_student_enroll_course( $section, $course, $settings ) {
-        if ( ! $this->is_target_theme() || ! is_array( $section ) || ! is_object( $course ) ) {
+        if (! is_array( $section ) || ! is_object( $course ) ) {
             return $section;
         }
 
@@ -103,7 +90,7 @@ class Custom_Count_Student_Enroll_Archive_Course {
     }
 
     public function render_number_student_enroll_course_twenty_twenty_five( $block_content, $block, $instance = null ) {
-        if ( ! $this->is_target_theme() || ! is_array( $block ) || empty( $block['blockName'] ) || 'learnpress/course-student' !== $block['blockName'] ) {
+        if (! is_array( $block ) || empty( $block['blockName'] ) || 'learnpress/course-student' !== $block['blockName'] ) {
             return $block_content;
         }
 

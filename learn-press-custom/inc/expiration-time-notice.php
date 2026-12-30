@@ -10,12 +10,6 @@ class Custom_LP_Expiration_Time_Notice {
 
 	private static $instance = null;
 
-	private $target_themes = array(
-		'eduma',
-		'twentytwentyfive',
-		'twentytwentyone',
-	);
-
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -27,14 +21,6 @@ class Custom_LP_Expiration_Time_Notice {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_styles' ) );
 		add_filter( 'learn-press/course/html-curriculum', array( $this, 'insert_notice_into_html_curriculum' ), 20, 4 );
 		add_action( 'learn-press/before-single-course-curriculum', array( $this, 'render_notice_legacy_curriculum' ), 10 );
-	}
-
-	private function is_target_theme() {
-		$stylesheet = function_exists( 'get_stylesheet' ) ? get_stylesheet() : '';
-		$template   = function_exists( 'get_template' ) ? get_template() : '';
-
-		return in_array( $stylesheet, $this->target_themes, true )
-			|| in_array( $template, $this->target_themes, true );
 	}
 
 	private function is_single_course_page( $item_model = null ) {
@@ -59,7 +45,7 @@ class Custom_LP_Expiration_Time_Notice {
 	}
 
 	public function enqueue_styles() {
-		if ( ! $this->is_target_theme() || ! $this->is_single_course_page() ) {
+		if ( ! $this->is_single_course_page() ) {
 			return;
 		}
 
@@ -72,7 +58,7 @@ class Custom_LP_Expiration_Time_Notice {
 	}
 
 	public function insert_notice_into_html_curriculum( $sections, $course_model = null, $user_model = null, $item_model = null ) {
-		if ( ! $this->is_target_theme() || ! is_array( $sections ) || ! $this->is_single_course_page( $item_model ) ) {
+		if ( ! is_array( $sections ) || ! $this->is_single_course_page( $item_model ) ) {
 			return $sections;
 		}
 
@@ -102,7 +88,7 @@ class Custom_LP_Expiration_Time_Notice {
 	}
 
 	public function render_notice_legacy_curriculum() {
-		if ( ! $this->is_target_theme() || ! $this->is_single_course_page() ) {
+		if ( ! $this->is_single_course_page() ) {
 			return;
 		}
 
@@ -132,15 +118,20 @@ class Custom_LP_Expiration_Time_Notice {
 		}
 
 		$classes = array( 'custom-lp-expiration-notice' );
-		if ( $days_remaining <= self::URGENT_DAYS_THRESHOLD ) {
+		if ( $days_remaining <= 0 ) {
 			$classes[] = 'custom-lp-expiration-notice--urgent';
-		}
+			$classes[] = 'custom-lp-expiration-notice--expired';
+			$message   = esc_html__( 'Đã hết hạn học', 'learn-press-custom' );
+		} else {
+			if ( $days_remaining <= self::URGENT_DAYS_THRESHOLD ) {
+				$classes[] = 'custom-lp-expiration-notice--urgent';
+			}
 
-		$message = sprintf(
-			
-			esc_html__( 'Bạn còn %s ngày để học', 'learn-press-custom' ),
-			'<strong>' . esc_html( (string) $days_remaining ) . '</strong>'
-		);
+			$message = sprintf(
+				esc_html__( 'Bạn còn %s ngày để học', 'learn-press-custom' ),
+				'<strong>' . esc_html( (string) $days_remaining ) . '</strong>'
+			);
+		}
 
 		return sprintf(
 			'<div class="%s"><p>%s</p></div>',
@@ -152,54 +143,29 @@ class Custom_LP_Expiration_Time_Notice {
 	private function get_remaining_days( $user_id, $course_id ) {
 		$duration = '';
 
-		if ( class_exists( UserCourseModel::class ) && class_exists( CourseModel::class ) ) {
-			$course_model = CourseModel::find( $course_id, true );
-			$user_course  = UserCourseModel::find( $user_id, $course_id, true );
+		$course_model = CourseModel::find( $course_id, true );
+		$user_course  = UserCourseModel::find( $user_id, $course_id, true );
 
-			if ( ! $course_model instanceof CourseModel || ! $user_course instanceof UserCourseModel ) {
+		if ( ! $course_model instanceof CourseModel || ! $user_course instanceof UserCourseModel ) {
 				return null;
-			}
-
-			if ( $user_course->has_finished() || ! $user_course->has_enrolled() ) {
-				return null;
-			}
-
-			$duration = $course_model->get_duration();
-			if ( 0 === absint( $duration ) ) {
-				return null;
-			}
-
-			$start_time = $user_course->get_start_time();
-			if ( empty( $start_time ) ) {
-				return null;
-			}
-
-			$start_time_raw = ( new LP_Datetime( $start_time ) )->get_raw_date();
-		} else {
-			$user   = function_exists( 'learn_press_get_user' ) ? learn_press_get_user( $user_id ) : null;
-			$course = function_exists( 'learn_press_get_course' ) ? learn_press_get_course( $course_id ) : null;
-
-			if ( ! $user || ! $course ) {
-				return null;
-			}
-
-			if ( ! $user->has_enrolled_course( $course_id ) || $user->has_finished_course( $course_id ) ) {
-				return null;
-			}
-
-			$duration = $course->get_data( 'duration' );
-			if ( 0 === absint( $duration ) ) {
-				return null;
-			}
-
-			$course_item_data = $user->get_course_data( $course_id );
-			if ( ! $course_item_data ) {
-				return null;
-			}
-
-			$start_time_raw = $course_item_data->get_start_time()->get_raw_date();
 		}
 
+		if ( $user_course->has_finished() || ! $user_course->has_enrolled() ) {
+				return null;
+		}
+
+		$duration = $course_model->get_duration();
+		if ( 0 === absint( $duration ) ) {
+			return null;
+		}
+
+		$start_time = $user_course->get_start_time();
+		if ( empty( $start_time ) ) {
+			return null;
+		}
+
+		$start_time_raw = ( new LP_Datetime( $start_time ) )->get_raw_date();
+		
 		if ( empty( $start_time_raw ) ) {
 			return null;
 		}
@@ -214,6 +180,6 @@ class Custom_LP_Expiration_Time_Notice {
 			return 0;
 		}
 
-		return (int) floor( $seconds_remaining / DAY_IN_SECONDS );
+		return (int) ceil( $seconds_remaining / DAY_IN_SECONDS );
 	}
 }
