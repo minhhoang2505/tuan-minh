@@ -502,7 +502,7 @@ class Custom_Max_User_Enroll_Course
 		if ($this->get_remaining_slots($course_model) <= 0 && ! $this->is_user_already_enrolled($course_model, false)) {
 			wp_die(
 				esc_html__('Course đã đủ user', 'learn-press-custom'),
-				esc_html__('Thông báo', 'learn- press-custom'),
+				esc_html__('Thông báo', 'learn-press-custom'),
 				array(
 					'response'  => 403,
 					'back_link' => true,

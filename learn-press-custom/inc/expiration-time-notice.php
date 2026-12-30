@@ -177,7 +177,7 @@ class Custom_LP_Expiration_Time_Notice {
 
 		$seconds_remaining = $timestamp_expire - time();
 		if ( $seconds_remaining <= 0 ) {
-			return 0;
+			return $course_model->enable_block_when_expire() ? 0 : null;
 		}
 
 		return (int) ceil( $seconds_remaining / DAY_IN_SECONDS );
