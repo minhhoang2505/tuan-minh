@@ -38,6 +38,7 @@ class Custom_Add_Info_Order {
 			: (string) $completed_total;
 		?>
 		<div class="custom-lp-orders-summary">
+			<?php if ( $pending_orders > 0 ) : ?>
 			<ul class="custom-lp-orders-summary__list">
 				<li>
 					<strong><?php esc_html_e( 'Tổng số đơn hàng:', 'learn-press-custom' ); ?></strong>
@@ -52,6 +53,7 @@ class Custom_Add_Info_Order {
 					<span><?php echo wp_kses_post( $formatted_total ); ?></span>
 				</li>
 			</ul>
+			<?php endif; ?>
 
 			<?php if ( $pending_orders > 0 ) : ?>
 				<div class="learn-press-message warning custom-lp-orders-pending-notice">
