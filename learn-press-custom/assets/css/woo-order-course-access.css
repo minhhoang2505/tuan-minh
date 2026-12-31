@@ -1,0 +1,44 @@
+.custom-lp-woo-order-courses {
+	margin-top: 24px;
+	margin-bottom: 24px;
+}
+
+.custom-lp-woo-order-courses__list {
+	list-style: none;
+	margin: 12px 0 0;
+	padding: 0;
+	border: 1px solid #e5e7eb;
+	border-radius: 6px;
+}
+
+.custom-lp-woo-order-courses__item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 16px;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.custom-lp-woo-order-courses__item:last-child {
+	border-bottom: none;
+}
+
+.custom-lp-woo-order-courses__name {
+	font-weight: 600;
+}
+
+.custom-lp-woo-order-courses__pending-note {
+	color: #92400e;
+	background-color: #fef3c7;
+	padding: 4px 10px;
+	border-radius: 4px;
+	font-size: 0.9em;
+}
+
+.custom-lp-btn-learn-now,
+.custom-lp-btn-learn {
+	display: inline-block;
+	white-space: nowrap;
+	text-decoration: none;
+}
