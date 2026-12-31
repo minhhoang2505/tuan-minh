@@ -21,6 +21,8 @@ class Custom_Question_Review_Lesson {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_styles' ) );
 		add_filter( 'learn-press/question/html-question', array( $this, 'render_review_lesson_link' ), 10, 3 );
 		add_filter( 'lp/metabox/quiz/lists', array( $this, 'add_quiz_review_lesson_field' ), 10, 2 );
+		add_action( 'learn-press/admin/edit-question/layout', array( $this, 'render_question_review_lesson_field' ), 20 );
+		add_action( 'save_post_' . LP_QUESTION_CPT, array( $this, 'save_question_review_lesson_field' ) );
 	}
 
 	public function add_quiz_review_lesson_field( $fields, $post_id ) {
@@ -28,7 +30,11 @@ class Custom_Question_Review_Lesson {
 			return $fields;
 		}
 
-		$options = $this->get_course_lesson_options_for_quiz( absint( $post_id ) );
+		$options = $this->get_course_lesson_options(
+			absint( $post_id ),
+			LP_QUIZ_CPT,
+			__( 'There are no lessons in the course', 'learn-press-custom' )
+		);
 
 		$fields[ self::META_KEY ] = new LP_Meta_Box_Select_Field(
 			esc_html__( 'lesson', 'learn-press-custom' ),
@@ -42,15 +48,80 @@ class Custom_Question_Review_Lesson {
 		return $fields;
 	}
 
-	private function get_course_lesson_options_for_quiz( int $quiz_id ): array {
+	public function render_question_review_lesson_field( QuestionPostModel $questionPostModel ) {
+		$question_id = absint( $questionPostModel->get_id() );
+		$selected_id = absint( get_post_meta( $question_id, self::META_KEY, true ) );
+		$options     = $this->get_course_lesson_options(
+			$question_id,
+			LP_QUESTION_CPT,
+			__( 'This question is not assigned to any quiz/course with lessons', 'learn-press-custom' )
+		);
+
+		wp_nonce_field( 'custom_lp_save_question_review_lesson', 'custom_lp_question_review_lesson_nonce' );
+		?>
+		<div class="lp-question-field-settings" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+			<div class="lp-question-field-settings__label">
+				<label for="<?php echo esc_attr( self::META_KEY ); ?>">
+					<?php esc_html_e( 'Lesson', 'learn-press-custom' ); ?>
+				</label>
+			</div>
+			<select name="<?php echo esc_attr( self::META_KEY ); ?>" id="<?php echo esc_attr( self::META_KEY ); ?>" class="select" style="min-width: 280px;">
+				<?php foreach ( $options as $lesson_id => $label ) : ?>
+					<option value="<?php echo esc_attr( $lesson_id ); ?>" <?php selected( $selected_id, (int) $lesson_id ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+		<?php
+	}
+
+	public function save_question_review_lesson_field( $post_id ) {
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+
+		if ( empty( $_POST['custom_lp_question_review_lesson_nonce'] )
+			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['custom_lp_question_review_lesson_nonce'] ) ), 'custom_lp_save_question_review_lesson' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$lesson_id = isset( $_POST[ self::META_KEY ] ) ? absint( wp_unslash( $_POST[ self::META_KEY ] ) ) : 0;
+		if ( $lesson_id > 0 ) {
+			update_post_meta( $post_id, self::META_KEY, $lesson_id );
+		} else {
+			delete_post_meta( $post_id, self::META_KEY );
+		}
+	}
+
+	private function get_course_lesson_options( int $item_id, string $item_type, string $empty_message ): array {
 		global $wpdb;
 
 		$options = array(
 			'' => esc_html__( 'Choose a lesson', 'learn-press-custom' ),
 		);
 
-		if ( $quiz_id <= 0 ) {
+		if ( $item_id <= 0 ) {
 			return $options;
+		}
+
+		$question_join  = '';
+		$where_clause   = 'q_si.item_id = %d AND q_si.item_type = %s';
+		$prepare_values = array(
+			LP_COURSE_CPT,
+			LP_LESSON_CPT,
+			LP_LESSON_CPT,
+			$item_id,
+			LP_QUIZ_CPT,
+		);
+
+		if ( LP_QUESTION_CPT === $item_type ) {
+			$question_join = "INNER JOIN {$wpdb->learnpress_quiz_questions} qq ON qq.quiz_id = q_si.item_id";
+			$where_clause  = 'qq.question_id = %d AND q_si.item_type = %s';
 		}
 
 		$query = $wpdb->prepare(
@@ -64,6 +135,7 @@ class Custom_Question_Review_Lesson {
 				c.ID AS course_id,
 				c.post_title AS course_title
 			FROM {$wpdb->learnpress_section_items} q_si
+			{$question_join}
 			INNER JOIN {$wpdb->learnpress_sections} q_s
 				ON q_si.section_id = q_s.section_id
 			INNER JOIN {$wpdb->posts} c
@@ -79,20 +151,15 @@ class Custom_Question_Review_Lesson {
 				ON l.ID = si.item_id
 				AND l.post_type = %s
 				AND l.post_status = 'publish'
-			WHERE q_si.item_id = %d
-				AND q_si.item_type = %s
+			WHERE {$where_clause}
 			ORDER BY c.ID ASC, s.section_order ASC, si.item_order ASC
 			",
-			LP_COURSE_CPT,
-			LP_LESSON_CPT,
-			LP_LESSON_CPT,
-			$quiz_id,
-			LP_QUIZ_CPT
+			$prepare_values
 		);
 
 		$rows = $wpdb->get_results( $query );
 		if ( empty( $rows ) ) {
-			$options[''] = esc_html__( 'There are no lessons in the course', 'learn-press-custom' );
+			$options[''] = esc_html( $empty_message );
 			return $options;
 		}
 
@@ -144,7 +211,10 @@ class Custom_Question_Review_Lesson {
 			return $section;
 		}
 
-		$lesson_id = absint( get_post_meta( $quizPostModel->get_id(), self::META_KEY, true ) );
+		$lesson_id = absint( get_post_meta( $questionPostModel->get_id(), self::META_KEY, true ) );
+		if ( $lesson_id <= 0 ) {
+			$lesson_id = absint( get_post_meta( $quizPostModel->get_id(), self::META_KEY, true ) );
+		}
 		if ( $lesson_id <= 0 ) {
 			return $section;
 		}
@@ -182,5 +252,4 @@ class Custom_Question_Review_Lesson {
 
 		return $section;
 	}
-
 }
