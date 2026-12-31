@@ -1,0 +1,25 @@
+.custom-lp-review-lesson {
+	margin-top: 12px;
+	padding: 10px 14px;
+}
+
+.custom-lp-review-lesson a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: #b45309;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+
+.custom-lp-review-lesson__label {
+	color: #b45309;
+}
+
+.custom-lp-review-lesson__title {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}

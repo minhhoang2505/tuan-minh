@@ -77,6 +77,7 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/quiz_notice.php';
     require_once CUSTOM_LP_PATH . 'inc/add-info-order-detail.php';
     require_once CUSTOM_LP_PATH . 'inc/add-info-order.php';
+    require_once CUSTOM_LP_PATH . 'inc/question-review-lesson.php';
     
 
 
@@ -99,4 +100,5 @@ function custom_lp_init() {
     Custom_Quiz_Notice::instance();
     Custom_Add_info_order_detail::instance();
     Custom_Add_Info_Order::instance();
+    Custom_Question_Review_Lesson::instance();
 }
