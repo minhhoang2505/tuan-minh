@@ -20,6 +20,99 @@ class Custom_Question_Review_Lesson {
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_styles' ) );
 		add_filter( 'learn-press/question/html-question', array( $this, 'render_review_lesson_link' ), 10, 3 );
+		add_filter( 'lp/metabox/quiz/lists', array( $this, 'add_quiz_review_lesson_field' ), 10, 2 );
+	}
+
+	public function add_quiz_review_lesson_field( $fields, $post_id ) {
+		if ( ! class_exists( 'LP_Meta_Box_Select_Field' ) ) {
+			return $fields;
+		}
+
+		$options = $this->get_course_lesson_options_for_quiz( absint( $post_id ) );
+
+		$fields[ self::META_KEY ] = new LP_Meta_Box_Select_Field(
+			esc_html__( 'lesson', 'learn-press-custom' ),
+			esc_html__( 'Select the lesson from the course that this quiz assesses knowledge of.', 'learn-press-custom' ),
+			'',
+			array(
+				'options' => $options,
+			)
+		);
+
+		return $fields;
+	}
+
+	private function get_course_lesson_options_for_quiz( int $quiz_id ): array {
+		global $wpdb;
+
+		$options = array(
+			'' => esc_html__( 'Choose a lesson', 'learn-press-custom' ),
+		);
+
+		if ( $quiz_id <= 0 ) {
+			return $options;
+		}
+
+		$query = $wpdb->prepare(
+			"
+			SELECT DISTINCT
+				l.ID AS lesson_id,
+				l.post_title AS lesson_title,
+				s.section_name,
+				s.section_order,
+				si.item_order,
+				c.ID AS course_id,
+				c.post_title AS course_title
+			FROM {$wpdb->learnpress_section_items} q_si
+			INNER JOIN {$wpdb->learnpress_sections} q_s
+				ON q_si.section_id = q_s.section_id
+			INNER JOIN {$wpdb->posts} c
+				ON c.ID = q_s.section_course_id
+				AND c.post_type = %s
+				AND c.post_status != 'trash'
+			INNER JOIN {$wpdb->learnpress_sections} s
+				ON s.section_course_id = c.ID
+			INNER JOIN {$wpdb->learnpress_section_items} si
+				ON si.section_id = s.section_id
+				AND si.item_type = %s
+			INNER JOIN {$wpdb->posts} l
+				ON l.ID = si.item_id
+				AND l.post_type = %s
+				AND l.post_status = 'publish'
+			WHERE q_si.item_id = %d
+				AND q_si.item_type = %s
+			ORDER BY c.ID ASC, s.section_order ASC, si.item_order ASC
+			",
+			LP_COURSE_CPT,
+			LP_LESSON_CPT,
+			LP_LESSON_CPT,
+			$quiz_id,
+			LP_QUIZ_CPT
+		);
+
+		$rows = $wpdb->get_results( $query );
+		if ( empty( $rows ) ) {
+			$options[''] = esc_html__( 'There are no lessons in the course', 'learn-press-custom' );
+			return $options;
+		}
+
+		$multiple_courses = count( array_unique( wp_list_pluck( $rows, 'course_id' ) ) ) > 1;
+
+		foreach ( $rows as $row ) {
+			$lesson_id = (int) $row->lesson_id;
+			$label     = $row->lesson_title;
+
+			if ( ! empty( $row->section_name ) ) {
+				$label = sprintf( '%s — %s', $row->section_name, $label );
+			}
+			if ( $multiple_courses && ! empty( $row->course_title ) ) {
+				$label = sprintf( '[%s] %s', $row->course_title, $label );
+			}
+
+			$options[ $lesson_id ] = $label;
+		}
+
+		return $options;
 	}
 
 	public function enqueue_styles() {
@@ -51,17 +144,14 @@ class Custom_Question_Review_Lesson {
 			return $section;
 		}
 
-		$lesson_id = absint( get_post_meta( $questionPostModel->get_id(), self::META_KEY, true ) );
-		if ( $lesson_id > 0 ) {
-			$lesson_section_id = $courseModel->get_section_of_item( $lesson_id, LP_LESSON_CPT );
-			if ( $lesson_section_id <= 0 || $lesson_section_id !== $quiz_section_id ) {
-				return $section;
-			}
-		} else {
-			$lesson_id = $this->get_lesson_id_in_section( $courseModel, $quiz_section_id );
-			if ( $lesson_id <= 0 ) {
-				return $section;
-			}
+		$lesson_id = absint( get_post_meta( $quizPostModel->get_id(), self::META_KEY, true ) );
+		if ( $lesson_id <= 0 ) {
+			return $section;
+		}
+
+		$lesson_section_id = $courseModel->get_section_of_item( $lesson_id, LP_LESSON_CPT );
+		if ( $lesson_section_id <= 0 ) {
+			return $section;
 		}
 
 		$lesson = get_post( $lesson_id );
@@ -93,26 +183,4 @@ class Custom_Question_Review_Lesson {
 		return $section;
 	}
 
-	private function get_lesson_id_in_section( CourseModel $courseModel, int $section_id ): int {
-		foreach ( $courseModel->get_section_items() as $section ) {
-			$current_section_id = (int) ( $section->section_id ?? $section->id ?? 0 );
-			if ( $current_section_id !== $section_id || empty( $section->items ) ) {
-				continue;
-			}
-
-			foreach ( $section->items as $item ) {
-				$item_type = (string) ( $item->item_type ?? $item->type ?? '' );
-				if ( LP_LESSON_CPT !== $item_type ) {
-					continue;
-				}
-
-				$item_id = (int) ( $item->item_id ?? $item->id ?? 0 );
-				if ( $item_id > 0 && 'publish' === get_post_status( $item_id ) ) {
-					return $item_id;
-				}
-			}
-		}
-
-		return 0;
-	}
 }
