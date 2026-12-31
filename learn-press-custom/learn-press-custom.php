@@ -78,6 +78,7 @@ function custom_lp_init() {
     require_once CUSTOM_LP_PATH . 'inc/add-info-order-detail.php';
     require_once CUSTOM_LP_PATH . 'inc/add-info-order.php';
     require_once CUSTOM_LP_PATH . 'inc/question-review-lesson.php';
+    require_once CUSTOM_LP_PATH . 'inc/woo-order-course-access.php';
     
 
 
@@ -101,4 +102,6 @@ function custom_lp_init() {
     Custom_Add_info_order_detail::instance();
     Custom_Add_Info_Order::instance();
     Custom_Question_Review_Lesson::instance();
+    Custom_LP_Woo_Order_Course_Access::instance();
+
 }
